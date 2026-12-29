@@ -250,6 +250,14 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp "$APK" "$GITHUB_WORKSPACE/out/app-$ID.apk"
 
+      - name: Namai APK sesuai nama aplikasi
+        run: |
+          APK=$(ls out/*.apk | head -1)
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          LABEL=$("$AAPT" dump badging "$APK" | sed -n "s/^application-label:'\(.*\)'$/\1/p" | head -1)
+          SAFE=$(printf '%s' "$LABEL" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/^[-.]*//; s/[-.]*$//')
+          mv "$APK" "out/${SAFE:-app}.apk"
+
       - name: Terbitkan APK
         uses: softprops/action-gh-release@v2
         with:
@@ -270,4 +278,3 @@ jobs:
             git pull --rebase origin builds || true
             git push origin builds || true
           fi
-          
