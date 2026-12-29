@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%236366d8%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Crect%20x%3D%2213%22%20y%3D%2213%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2213%22%20y%3D%2234%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%225%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2234%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%225%22/%3E%3C/g%3E%3Crect%20x%3D%2235%22%20y%3D%2213%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23ffb23e%22%20transform%3D%22rotate%2814%2042.5%2020.5%29%22/%3E%3C/svg%3E">
-<title>APKin: Ubah web atau proyek android mu menjadi APK di APKin</title>
+<title>APKin: zip atau link web masuk, APK keluar</title>
 <meta name="theme-color" content="#7b7ee4">
 <meta name="author" content="aldx">
 <style>
@@ -154,6 +154,10 @@ footer{margin-top:1.5rem}
 .p-icon{background:#fff}
 .p-icon:has(img:not([hidden])){background:none;border-color:transparent}
 .p-icon img{width:100%;height:100%}
+.dl.show{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:.9rem;align-items:center;text-align:left;padding:.75rem;margin-top:1rem;background:#f2f2fe;color:var(--ink);border-radius:20px;font-size:16px;font-weight:800}
+.dl.show::before{content:"";grid-row:span 2;width:48px;height:48px;border-radius:15px;background:#7376e1 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204v11M7%2011l5%205%205-5M6%2020h12%27/%3E%3C/svg%3E") center/24px no-repeat}
+.dl.show small{color:var(--dim);font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -510,7 +514,7 @@ $('#form').addEventListener('submit', async (e) => {
     markUsed();
     try { localStorage.setItem(CHARGE_KEY, today() + ':' + d.id); } catch {}
     try { localStorage.setItem('apkforge:id', d.id); } catch {}
-    setStage(1); say('Terkirim. Build dimulai sebentar lagi.');
+    setStage(1); say('');
     poll(d.id);
   } catch (err) {
     setStage(0, true); say(err.message, 'err');
@@ -528,8 +532,8 @@ function poll(id){
     }
     try {
       const d = await (await fetch('/api/status?id=' + encodeURIComponent(id), { cache: 'no-store' })).json();
-      if (d.state === 'queued'){ setStage(1); say('Menunggu giliran build...'); }
-      if (d.state === 'building'){ setStage(2); say('APK sedang dirakit...'); }
+      if (d.state === 'queued'){ setStage(1); say(''); }
+      if (d.state === 'building'){ setStage(2); say(''); }
       if (d.state === 'failed'){
         clearInterval(timer);
         const back = refund(id);
@@ -539,7 +543,7 @@ function poll(id){
       }
       if (d.state === 'done'){
         clearInterval(timer); unlock();
-        setStage(4); say('Selesai. APK siap diunduh.');
+        setStage(4); say('');
         const a = $('#dl'); a.href = d.apk; a.classList.add('show');
         $('#dlInfo').textContent = `${d.name}, ${mb(d.size)}`;
       }
@@ -551,7 +555,7 @@ function poll(id){
 /* lanjutkan pemantauan kalau halaman dimuat ulang */
 try {
   const last = localStorage.getItem('apkforge:id');
-  if (last){ busy = true; $('#go').disabled = true; setStage(1); say('Melanjutkan build terakhir...'); poll(last); }
+  if (last){ busy = true; $('#go').disabled = true; setStage(1); say(''); poll(last); }
 } catch {}
 paintUsage();
 if (!busy) unlock();
